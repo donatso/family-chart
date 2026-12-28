@@ -214,10 +214,10 @@ export function findSameAncestor(main_id: Datum['id'], rel_id: Datum['id'], data
     const d = data_stash.find(d => d.id === rel_id)!
     const rels = d.rels
     const parents = getParents(rels)
-    const found_parent = main_ancestry.find(p => (p[0] && parents[0] && p[0] === parents[0]) || (p[1] && parents[1] && p[1] === parents[1]))
+    const found_parent = main_ancestry.find(p => parents.some(id => id && p.includes(id)))
     if (found_parent) {
-      found = parents.filter((p, i) => p === found_parent[i])
-      is_half_kin = checkIfHalfKin(parents, found_parent)
+      found = parents.filter(id => id && found_parent.includes(id))
+      is_half_kin = found.length !== parents.length || found.length !== found_parent.length
       return
     }
     rels.parents.forEach(p_id => loopCheck(p_id))
@@ -256,11 +256,6 @@ export function findSameAncestor(main_id: Datum['id'], rel_id: Datum['id'], data
     if ((main_datum.rels.spouses || []).includes(rel_id)) {
       found = [main_id, rel_id]
     }
-  }
-
-
-  function checkIfHalfKin(ancestors1: AncestryTuple, ancestors2: AncestryTuple) {
-    return ancestors1.some((p, i) => p !== ancestors2[i]) || ancestors2.some((p, i) => p !== ancestors1[i])
   }
 }
 
